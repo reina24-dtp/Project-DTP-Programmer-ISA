@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BookVerse - Perpustakaan Digital</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <style>
+        /* ============================================ */
+        /* RESET GLOBAL */
+        /* ============================================ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* ============================================ */
+        /* BODY - Styling untuk seluruh halaman */
+        /* ============================================ */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f8f5f0;
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* ============================================ */
+        /* CONTAINER - Layout Flexbox Utama */
+        /* ============================================ */
+        .container {
+            display: flex;
+            min-height: 100vh;
+            height: 100%;
+        }
+
+        /* ============================================ */
+        /* SIDEBAR - Panel menu samping kiri */
+        /* ============================================ */
+        .sidebar {
+            width: 240px;
+            background: white;
+            padding: 30px 20px;
+            border-right: 1px solid #e8e4de;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 700;
+            color: #2d2d2d;
+            margin-bottom: 40px;
+        }
+
+        .menu-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #666;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            margin-bottom: 5px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #2d2d2d;
+            font-size: 15px;
+        }
+
+        .menu-item:hover {
+            background: #f5f2ed;
+        }
+
+        .menu-item.active {
+            background: #ede5f5;
+            color: #6b3fa0;
+        }
+
+        .menu-item i {
+            width: 20px;
+            margin-right: 12px;
+        }
+
+        .divider {
+            height: 1px;
+            background: #e8e4de;
+            margin: 25px 0;
+        }
+
+        /* ============================================ */
+        /* MAIN CONTENT - Area konten utama */
+        /* ============================================ */
+        .main-content {
+            flex: 1;
+            padding: 30px 40px;
+            overflow-y: auto;
+        }
+
+        /* ============================================ */
+        /* HEADER - Search & User Info */
+        /* ============================================ */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            background: white;
+            padding: 10px 20px;
+            border-radius: 12px;
+            width: 350px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .search-box input {
+            border: none;
+            outline: none;
+            font-size: 14px;
+            width: 100%;
+            margin-left: 10px;
+            background: transparent;
+        }
+
+        .search-box i {
+            color: #999;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .notification {
+            position: relative;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: white;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #6b3fa0;
+            color: white;
+            font-size: 10px;
+            padding: 2px 5px;
+            border-radius: 10px;
+            min-width: 16px;
+            text-align: center;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #6b3fa0;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* ============================================ */
+        /* SECTION HEADER - Judul & Filter */
+        /* ============================================ */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .section-title {
+            font-size: 26px;
+            font-weight: 700;
+            color: #2d2d2d;
+        }
+
+        /* ============================================ */
+        /* FILTER DROPDOWN */
+        /* ============================================ */
+        .filter-dropdown {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            background: white;
+            border-radius: 10px;
+            cursor: pointer;
+            color: #6b3fa0;
+            font-weight: 500;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            position: relative;
+        }
+
+        .filter-menu {
+            display: none;
+            position: absolute;
+            top: 50px;
+            right: 0;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            padding: 10px 0;
+            min-width: 180px;
+            z-index: 100;
+        }
+
+        .filter-menu.show {
+            display: block;
+        }
+
+        .filter-option {
+            padding: 10px 20px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .filter-option:hover {
+            background: #f5f2ed;
+        }
+
+        /* ============================================ */
+        /* BOOKS GRID - Grid buku */
+        /* ============================================ */
+        .books-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(500px, 1fr));
+            gap: 25px;
+        }
+
+        /* ============================================ */
+        /* BOOK CARD - Kartu individual buku */
+        /* ============================================ */
+        .book-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            display: flex;
+            gap: 20px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+        }
+
+        .book-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+        }
+
+        .book-cover {
+            width: 120px;
+            height: 180px;
+            border-radius: 10px;
+            object-fit: cover;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .book-info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .book-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #2d2d2d;
+            margin-bottom: 8px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .book-author {
+            color: #666;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .book-description {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.6;
+            flex: 1;
+            margin-bottom: 15px;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .book-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .read-more-btn {
+            background: #ede5f5;
+            color: #6b3fa0;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+
+        .read-more-btn:hover {
+            background: #6b3fa0;
+            color: white;
+        }
+
+        .book-rating {
+            color: #666;
+            font-size: 13px;
+        }
+
+        /* ============================================ */
+        /* DETAIL PAGE STYLES */
+        /* ============================================ */
+        .detail-container {
+            display: none;
+            max-width: 1200px;
+            margin: 2rem auto;
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            gap: 40px;
+        }
+
+        .detail-container.show {
+            display: flex;
+        }
+
+        .detail-cover-large {
+            width: 350px;
+            height: 500px;
+            border-radius: 12px;
+            object-fit: cover;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+        }
+
+        .detail-info-full {
+            flex: 1;
+        }
+
+        .detail-info-full h2 {
+            font-size: 32px;
+            font-weight: 700;
+            color: #2d2d2d;
+            margin-bottom: 20px;
+        }
+
+        .detail-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .detail-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 15px;
+            color: #666;
+        }
+
+        .detail-meta-item strong {
+            color: #2d2d2d;
+            min-width: 120px;
+        }
+
+        .detail-description {
+            margin-top: 24px;
+        }
+
+        .detail-description h3 {
+            font-size: 20px;
+            color: #2d2d2d;
+            margin-bottom: 12px;
+        }
+
+        .detail-description p {
+            line-height: 1.8;
+            color: #666;
+            font-size: 15px;
+        }
+
+        /* ============================================ */
+        /* GENRE SECTION */
+        /* ============================================ */
+        .genre-section {
+            margin-top: 50px;
+        }
+
+        .genre-title {
+            font-size: 22px;
+            font-weight: 600;
+            color: #2d2d2d;
+            margin-bottom: 20px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        /* ============================================ */
+        /* RESPONSIVE - Media Query untuk tablet */
+        /* ============================================ */
+        @media (max-width: 1024px) {
+            .books-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .detail-container {
+                flex-direction: column;
+                padding: 20px;
+            }
+
+            .detail-cover-large {
+                width: 100%;
+                height: auto;
+                max-height: 500px;
+            }
+
+            .detail-info-full h2 {
+                font-size: 24px;
+            }
+        }
+
+        /* ============================================ */
+        /* RESPONSIVE - Media Query untuk mobile */
+        /* ============================================ */
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid #e8e4de;
+            }
+
+            .search-box {
+                width: 200px;
+            }
+
+            .detail-meta-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 4px;
+            }
+
+            .detail-meta-item strong {
+                min-width: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- ============================================ -->
+    <!-- MAIN CONTAINER - Layout Utama Aplikasi -->
+    <!-- ============================================ -->
+    <div class="container">
+        <!-- SIDEBAR - Panel Menu Samping Kiri -->
+        <aside class="sidebar">
+            <!-- Logo aplikasi BookVerse -->
+            <div class="logo">Books</div>
+            
+            <!-- Kategori menu pertama - All Books -->
+            <div class="menu-title">Menu</div>
+            
+            <!-- Menu item untuk kembali ke semua buku -->
+            <!-- onclick memanggil showAllBooks() untuk tampilkan rekomendasi awal -->
+            <div class="menu-item active" onclick="showAllBooks()">
+                <i class="fas fa-home"></i>
+                All Books
+            </div>
+            
+            <!-- Garis pemisah -->
+            <div class="divider"></div>
+            
+            <!-- Judul kategori menu Genre -->
+            <div class="menu-title">Genre</div>
+            
+            <!-- Menu Item untuk setiap genre -->
+            <!-- onclick memanggil filterByGenre() dengan parameter nama genre -->
+            <div class="menu-item" onclick="filterByGenre('romance')">
+                <!-- Icon dari Font Awesome -->
+                <i class="fas fa-heart"></i>
+                Romance
+            </div>
+            <div class="menu-item" onclick="filterByGenre('fantasy')">
+                <i class="fas fa-hat-wizard"></i>
+                Fantasy
+            </div>
+            <div class="menu-item" onclick="filterByGenre('mystery')">
+                <i class="fas fa-search"></i>
+                Mystery
+            </div>
+            <div class="menu-item" onclick="filterByGenre('horror')">
+                <i class="fas fa-ghost"></i>
+                Horror
+            </div>
+            <div class="menu-item" onclick="filterByGenre('science fiction')">
+                <i class="fas fa-rocket"></i>
+                Science Fiction
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT - Area Konten Utama -->
+        <main class="main-content">
+            <!-- HEADER - Bagian atas dengan Search Box -->
+            <div class="header">
+                <!-- Search Box untuk mencari buku -->
+                <div class="search-box">
+                    <!-- Icon search -->
+                    <i class="fas fa-search"></i>
+                    <!-- Input text untuk query pencarian -->
+                    <!-- onkeypress event untuk trigger searchBooks() saat tombol Enter dipencet -->
+                    <input type="text" id="searchInput" placeholder="Cari buku..." onkeypress="if(event.key==='Enter'){searchBooks();}">
+                </div>
+                
+                <!-- User Info Area (placeholder untuk fitur future) -->
+                <div class="user-info">
+                    <div class="">
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION HEADER - Judul Section & Filter Dropdown -->
+            <div class="section-header">
+                <!-- Judul dinamis yang berubah sesuai kategori yang dipilih -->
+                <h1 class="section-title">Book Recommendations</h1>
+                
+                <!-- Dropdown Filter untuk sorting buku -->
+                <div class="filter-dropdown" onclick="toggleFilter()">
+                    Filter
+                    <!-- Icon chevron down untuk indikator dropdown -->
+                    <i class="fas fa-chevron-down"></i>
+                    <!-- Menu filter yang hidden secara default (ditampilkan dengan class 'show') -->
+                    <div class="filter-menu" id="filterMenu">
+                        <!-- Option untuk sort A-Z -->
+                        <div class="filter-option" onclick="applyFilter('az')">A - Z</div>
+                        <!-- Option untuk sort Z-A -->
+                        <div class="filter-option" onclick="applyFilter('za')">Z - A</div>
+                        <!-- Option untuk sort rating tinggi ke rendah -->
+                        <div class="filter-option" onclick="applyFilter('ratingDown')">Rating Tertinggi</div>
+                        <!-- Option untuk sort rating rendah ke tinggi -->
+                        <div class="filter-option" onclick="applyFilter('ratingUp')">Rating Terendah</div>
+                        <!-- Option untuk sort tahun terbit terbaru -->
+                        <div class="filter-option" onclick="applyFilter('year')">Tahun Terbaru</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BOOKS GRID - Grid untuk menampilkan daftar buku -->
+            <!-- Konten di-generate secara dinamis oleh JavaScript (displayBooks function) -->
+            <div class="books-grid" id="booksContainer">
+                <!-- Loading spinner ditampilkan saat data sedang dimuat -->
+                <div class="loading">
+                    <i class="fas fa-spinner fa-spin" style="font-size: 32px; color: #6b3fa0;"></i>
+                    <p>Loading Books...</p>
+                </div>
+            </div>
+            
+            <!-- DETAIL PAGE CONTAINER - Halaman detail buku (hidden secara default) -->
+            <!-- Ditampilkan dengan menambahkan class 'show' yang mengubah display menjadi flex -->
+            <div class="detail-container" id="detailContainer">
+                <!-- Konten detail buku di-generate oleh JavaScript (showBookDetail function) -->
+                <div id="detailContent"></div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // ============================================
+        // VARIABEL GLOBAL
+        // ============================================
+        let allBooks = [];  // Menyimpan array semua buku yang sudah dimuat
+        let currentFilter = 'default';  // Menyimpan filter yang sedang aktif
+
+        // ============================================
+        // FUNGSI HELPER - RATING ACAK
+        // ============================================
+        // Membuat rating acak antara 1.0 - 5.0 untuk setiap buku
+        // Menggunakan Math.random() dan toFixed untuk 1 desimal
+        function rating() { 
+            return parseFloat((Math.random() * 4 + 1).toFixed(1)); 
+        }
+
+        // ============================================
+        // FUNGSI HELPER - EKSTRAK TAHUN PUBLIKASI
+        // ============================================
+        // Mengambil tahun dari tanggal publikasi buku
+        // Jika tidak ada tanggal, kembalikan 0
+        function year(book) {
+            const d = book.volumeInfo.publishedDate;  // Ambil tanggal publikasi
+            return d ? parseInt(d.substring(0, 4)) : 0;  // Ambil 4 karakter pertama (tahun)
+        }
+
+        // ============================================
+        // FUNGSI TAMPILKAN DETAIL BUKU
+        // ============================================
+        // Menampilkan halaman detail lengkap ketika user klik "Read More"
+        // Parameter: bookId - ID unik buku dari Google Books API
+        async function showBookDetail(bookId) {
+            // Sembunyikan daftar buku dan header section
+            document.getElementById('booksContainer').style.display = 'none';
+            document.querySelector('.section-header').style.display = 'none';
+            
+            // Tampilkan container detail dan ambil elemen konten
+            const detailContainer = document.getElementById('detailContainer');
+            const detailContent = document.getElementById('detailContent');
+            detailContainer.classList.add('show');  // Tambahkan class 'show' untuk display: flex
+            
+            // Tampilkan loading spinner saat mengambil data
+            detailContent.innerHTML = '<div class="loading"><i class="fas fa-spinner fa-spin" style="font-size: 32px; color: #6b3fa0;"></i><p>Memuat detail buku...</p></div>';
+            
+            try {
+                // Fetch data detail buku dari Google Books API menggunakan bookId
+                const res = await fetch(`https://www.googleapis.com/books/v1/volumes/${bookId}`);
+                const book = await res.json();  // Parse response JSON
+                
+                // Ekstrak informasi buku dengan fallback value jika data tidak tersedia
+                const cover = book.volumeInfo.imageLinks?.thumbnail || 'https://via.placeholder.com/350x500?text=No+Image';
+                const title = book.volumeInfo.title || 'Tidak ada judul';
+                const authors = book.volumeInfo.authors?.join(", ") || "Tidak diketahui";  // Join array author jadi string
+                const publishedDate = book.volumeInfo.publishedDate || "Tidak diketahui";
+                const description = book.volumeInfo.description || 'Tidak ada deskripsi tersedia';
+                const ratingVal = rating();  // Generate rating acak
+                
+                // Generate HTML detail buku dengan template literal
+                detailContent.innerHTML = `
+                    <div style="display: flex; gap: 40px;">
+                        <!-- Cover buku besar -->
+                        <img class="detail-cover-large" src="${cover}" alt="${title}">
+                        <!-- Info detail buku -->
+                        <div class="detail-info-full">
+                            <h2>${title}</h2>
+                            <!-- Meta info: penulis, rating, tanggal, dll -->
+                            <div class="detail-meta">
+                                <div class="detail-meta-item">
+                                    <strong>Penulis:</strong>
+                                    <span>${authors}</span>
+                                </div>
+                                <div class="detail-meta-item">
+                                    <strong>Rating:</strong>
+                                    <span>⭐ ${ratingVal}</span>
+                                </div>
+                                <div class="detail-meta-item">
+                                    <strong>Tanggal Terbit:</strong>
+                                    <span>${publishedDate}</span>
+                                </div>
+                                <!-- Tampilkan penerbit jika ada -->
+                                ${book.volumeInfo.publisher ? `
+                                <div class="detail-meta-item">
+                                    <strong>Penerbit:</strong>
+                                    <span>${book.volumeInfo.publisher}</span>
+                                </div>
+                                ` : ''}
+                                <!-- Tampilkan jumlah halaman jika ada -->
+                                ${book.volumeInfo.pageCount ? `
+                                <div class="detail-meta-item">
+                                    <strong>Jumlah Halaman:</strong>
+                                    <span>${book.volumeInfo.pageCount} halaman</span>
+                                </div>
+                                ` : ''}
+                            </div>
+                            <!-- Deskripsi lengkap buku -->
+                            <div class="detail-description">
+                                <h3>Preview:</h3>
+                                <p>${description}</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                // Scroll ke atas halaman dengan animasi smooth
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } catch (error) {
+                // Tampilkan pesan error jika fetch gagal
+                detailContent.innerHTML = '<div class="loading"><p>Gagal memuat detail buku</p></div>';
+            }
+        }
+
+        // ============================================
+        // FUNGSI KEMBALI KE DAFTAR BUKU
+        // ============================================
+        // Menyembunyikan halaman detail dan menampilkan kembali daftar buku
+        function backToList() {
+            // Hapus class 'show' dari detail container (mengubah display kembali ke none)
+            document.getElementById('detailContainer').classList.remove('show');
+            
+            // Tampilkan kembali daftar buku
+            document.getElementById('booksContainer').style.display = 'grid';
+            
+            // Tampilkan kembali section header
+            document.querySelector('.section-header').style.display = 'flex';
+            
+            // Scroll ke atas
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ============================================
+        // FUNGSI RENDER DAFTAR BUKU
+        // ============================================
+        // Membuat dan menampilkan kartu buku di container
+        // Parameter: container - elemen HTML target
+        //           items - array buku yang akan ditampilkan
+        function displayBooks(container, items) {
+            // Jika tidak ada buku, tampilkan pesan "tidak ditemukan"
+            if (!items || items.length === 0) {
+                container.innerHTML = '<div class="loading"><p>Tidak ada buku ditemukan</p></div>';
+                return;
+            }
+
+            // Loop setiap buku dan buat HTML kartu
+            container.innerHTML = items.map(b => {
+                // Ambil data buku dengan fallback jika tidak lengkap
+                const title = b.volumeInfo.title || 'Tidak ada judul';
+                const authors = b.volumeInfo.authors?.join(", ") || "Tidak diketahui";
+                const description = b.volumeInfo.description || 'Tidak ada deskripsi tersedia';
+                const thumbnail = b.volumeInfo.imageLinks?.thumbnail || 'https://via.placeholder.com/120x180?text=No+Image';
+                
+                // Return template HTML untuk satu kartu buku
+                return `
+                    <div class="book-card">
+                        <!-- Cover buku kecil -->
+                        <img class="book-cover" src="${thumbnail}" alt="${title}">
+                        <!-- Info buku -->
+                        <div class="book-info">
+                            <h3 class="book-title">${title}</h3>
+                            <p class="book-author">${authors}</p>
+                            <p class="book-description">${description}</p>
+                            <!-- Actions: tombol dan rating -->
+                            <div class="book-actions">
+                                <button class="read-more-btn" onclick="event.stopPropagation(); showBookDetail('${b.id}')">Read More</button>
+                                <span class="book-rating">⭐ ${b.rating} • ${b.year || 'N/A'}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join("");  // Gabung semua HTML string menjadi satu
+        }
+
+        // ============================================
+        // FUNGSI TAMPILKAN SEMUA BUKU
+        // ============================================
+        // Menampilkan kembali rekomendasi buku awal (semua genre)
+        function showAllBooks() {
+            // Sembunyikan detail container jika sedang terbuka
+            document.getElementById('detailContainer').classList.remove('show');
+            
+            // Tampilkan kembali container buku dan section header
+            document.getElementById('booksContainer').style.display = 'grid';
+            document.querySelector('.section-header').style.display = 'flex';
+            
+            // Hapus active class dari semua menu item, set judul ke default
+            document.querySelectorAll('.menu-item').forEach(item => item.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // Update judul section
+            document.querySelector('.section-title').textContent = 'Book Recommendations';
+            
+            // Load ulang rekomendasi awal
+            loadRecommendations();
+            
+            // Scroll ke atas
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ============================================
+        // FUNGSI FILTER BERDASARKAN GENRE
+        // ============================================
+        // Fetch buku berdasarkan genre yang dipilih di sidebar
+        // Parameter: genre - kategori buku (romance, fantasy, mystery, dll)
+        async function filterByGenre(genre) {
+            // Sembunyikan detail container jika sedang terbuka
+            document.getElementById('detailContainer').classList.remove('show');
+            
+            // Tampilkan kembali container buku dan section header
+            document.getElementById('booksContainer').style.display = 'grid';
+            document.querySelector('.section-header').style.display = 'flex';
+            
+            // Update judul section dengan nama genre
+            document.querySelector('.section-title').textContent = genre.charAt(0).toUpperCase() + genre.slice(1) + ' Books';
+            
+            // Tampilkan loading spinner
+            document.getElementById('booksContainer').innerHTML = '<div class="loading"><i class="fas fa-spinner fa-spin" style="font-size: 32px; color: #6b3fa0;"></i><p>Memuat buku...</p></div>';
+            
+            // Set menu item yang sedang aktif
+            document.querySelectorAll('.menu-item').forEach(item => item.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            try {
+                // Fetch buku dengan genre dari Google Books API
+                const res = await fetch(`https://www.googleapis.com/books/v1/volumes?q=subject:${genre}&langRestrict=id&maxResults=40`);
+                const data = await res.json();
+
+                // Map data buku dan tambahkan rating acak + tahun publikasi
+                allBooks = (data.items || []).map(b => ({
+                    ...b,
+                    rating: rating(),
+                    year: year(b)
+                }));
+
+                // Render hasil di container
+                displayBooks(document.getElementById('booksContainer'), allBooks);
+                
+                // Scroll ke atas
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } catch (error) {
+                // Tampilkan error jika fetch gagal
+                document.getElementById('booksContainer').innerHTML = '<div class="loading"><p>Gagal memuat buku</p></div>';
+            }
+        }
+
+        // ============================================
+        // FUNGSI TOGGLE FILTER MENU
+        // ============================================
+        // Menampilkan/menyembunyikan dropdown menu filter
+        function toggleFilter() {
+            const menu = document.getElementById('filterMenu');
+            menu.classList.toggle('show');  // Toggle class 'show'
+        }
+
+        // ============================================
+        // EVENT LISTENER - CLOSE FILTER MENU
+        // ============================================
+        // Menutup filter menu ketika user klik di area lain (outside dropdown)
+        document.addEventListener('click', (e) => {
+            const menu = document.getElementById('filterMenu');
+            const dropdown = document.querySelector('.filter-dropdown');
+            // Jika klik bukan pada dropdown button, sembunyikan menu
+            if (!dropdown.contains(e.target)) {
+                menu.classList.remove('show');
+            }
+        });
+
+        // ============================================
+        // FUNGSI APPLY FILTER - SORT BUKU
+        // ============================================
+        // Mengurutkan daftar buku berdasarkan filter yang dipilih
+        // Parameter: type - jenis filter (az, za, ratingUp, ratingDown, year)
+        function applyFilter(type) {
+            // Copy array allBooks agar tidak mengubah array original
+            let sorted = [...allBooks];
+
+            // Urutkan berdasarkan tipe filter yang dipilih
+            if (type === "az") sorted.sort((a, b) => a.volumeInfo.title.localeCompare(b.volumeInfo.title));  // A-Z
+            if (type === "za") sorted.sort((a, b) => b.volumeInfo.title.localeCompare(a.volumeInfo.title));  // Z-A
+            if (type === "ratingUp") sorted.sort((a, b) => a.rating - b.rating);  // Rating rendah ke tinggi
+            if (type === "ratingDown") sorted.sort((a, b) => b.rating - a.rating);  // Rating tinggi ke rendah
+            if (type === "year") sorted.sort((a, b) => b.year - a.year);  // Tahun terbaru
+
+            // Render ulang dengan urutan baru
+            displayBooks(document.getElementById('booksContainer'), sorted);
+            
+            // Tutup filter menu
+            document.getElementById('filterMenu').classList.remove('show');
+        }
+
+        // ============================================
+        // FUNGSI CARI BUKU
+        // ============================================
+        // Mencari buku berdasarkan input user di search box
+        async function searchBooks() {
+            // Ambil nilai dari input search dan hapus whitespace
+            const query = document.getElementById('searchInput').value.trim();
+            if (!query) return;  // Jika kosong, jangan lakukan apa-apa
+
+            // Cek apakah sedang di halaman detail, jika ya kembali ke list dulu
+            const detailContainer = document.getElementById('detailContainer');
+            if (detailContainer.classList.contains('show')) {
+                backToList();
+            }
+
+            // Tampilkan loading spinner
+            document.getElementById('booksContainer').innerHTML = '<div class="loading"><i class="fas fa-spinner fa-spin" style="font-size: 32px; color: #6b3fa0;"></i><p>Mencari buku...</p></div>';
+            
+            try {
+                // Fetch hasil pencarian dari Google Books API
+                // encodeURIComponent() untuk encode special character di URL
+                const res = await fetch(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(query)}&langRestrict=id&maxResults=40`);
+                const data = await res.json();
+
+                // Map hasil dan tambahkan rating acak + tahun
+                const results = (data.items || []).map(b => ({
+                    ...b,
+                    rating: rating(),
+                    year: year(b)
+                }));
+
+                // Update allBooks dengan hasil pencarian
+                allBooks = results;
+                
+                // Render hasil
+                displayBooks(document.getElementById('booksContainer'), results);
+            } catch (error) {
+                // Tampilkan error jika fetch gagal
+                document.getElementById('booksContainer').innerHTML = '<div class="loading"><p>Gagal mencari buku</p></div>';
+            }
+        }
+
+        // ============================================
+        // FUNGSI SHOW SECTION
+        // ============================================
+        // Fungsi utility untuk mengatur menu item yang aktif
+        // (Fungsi ini belum optimal digunakan dalam kode)
+        function showSection(section) {
+            const menuItems = document.querySelectorAll('.menu-item');
+            menuItems.forEach(item => item.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        // ============================================
+        // FUNGSI LOAD REKOMENDASI AWAL
+        // ============================================
+        // Dimuat saat halaman pertama kali dibuka
+        // Fetch buku fiksi Indonesia dan tampilkan secara random
+        async function loadRecommendations() {
+            try {
+                // Fetch 40 buku fiksi dari Google Books API (bahasa Indonesia)
+                const res = await fetch("https://www.googleapis.com/books/v1/volumes?q=subject:fiction&langRestrict=id&orderBy=relevance&maxResults=40");
+                const data = await res.json();
+
+                // Map data buku dan tambahkan rating acak + tahun publikasi
+                allBooks = (data.items || []).map(b => ({
+                    ...b,
+                    rating: rating(),  // Generate rating 1-5
+                    year: year(b)  // Ekstrak tahun publikasi
+                }));
+
+                // Shuffle array - acak urutan buku menggunakan Fisher-Yates shuffle
+                allBooks.sort(() => Math.random() - 0.5);
+                
+                // Render buku di halaman
+                displayBooks(document.getElementById('booksContainer'), allBooks);
+            } catch (error) {
+                // Tampilkan error jika fetch gagal
+                document.getElementById('booksContainer').innerHTML = '<div class="loading"><p>Gagal memuat buku</p></div>';
+            }
+        }
+
+        // ============================================
+        // JALANKAN SAAT HALAMAN SELESAI DIMUAT
+        // ============================================
+        // Panggil fungsi untuk load rekomendasi buku awal
+        loadRecommendations();
+    </script>
+</body>
+</html>
