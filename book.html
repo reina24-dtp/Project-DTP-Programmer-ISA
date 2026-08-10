@@ -607,6 +607,7 @@
         // ============================================
         let allBooks = [];  // Menyimpan array semua buku yang sudah dimuat
         let currentFilter = 'default';  // Menyimpan filter yang sedang aktif
+        const API_KEY = 'AIzaSyC04UnoWvHB7_GWOAk9d7BODMYYP5E1yOs';
 
         // ============================================
         // FUNGSI HELPER - RATING ACAK
@@ -647,7 +648,7 @@
             
             try {
                 // Fetch data detail buku dari Google Books API menggunakan bookId
-                const res = await fetch(`https://www.googleapis.com/books/v1/volumes/${bookId}`);
+                const res = await fetch(`https://www.googleapis.com/books/v1/volumes/${bookId}?key=${API_KEY}`);
                 const book = await res.json();  // Parse response JSON
                 
                 // Ekstrak informasi buku dengan fallback value jika data tidak tersedia
@@ -823,7 +824,7 @@
             
             try {
                 // Fetch buku dengan genre dari Google Books API
-                const res = await fetch(`https://www.googleapis.com/books/v1/volumes?q=subject:${genre}&langRestrict=id&maxResults=40`);
+                const res = await fetch(`https://www.googleapis.com/books/v1/volumes?q=subject:${genre}&langRestrict=id&maxResults=40&key=${API_KEY}`);
                 const data = await res.json();
 
                 // Map data buku dan tambahkan rating acak + tahun publikasi
@@ -910,7 +911,7 @@
             try {
                 // Fetch hasil pencarian dari Google Books API
                 // encodeURIComponent() untuk encode special character di URL
-                const res = await fetch(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(query)}&langRestrict=id&maxResults=40`);
+                const res = await fetch(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(query)}&langRestrict=id&maxResults=40&key=${API_KEY}`);
                 const data = await res.json();
 
                 // Map hasil dan tambahkan rating acak + tahun
@@ -950,7 +951,7 @@
         async function loadRecommendations() {
             try {
                 // Fetch 40 buku fiksi dari Google Books API (bahasa Indonesia)
-                const res = await fetch("https://www.googleapis.com/books/v1/volumes?q=subject:fiction&langRestrict=id&orderBy=relevance&maxResults=40");
+                const res = await fetch(`https://www.googleapis.com/books/v1/volumes?q=subject:fiction&langRestrict=id&orderBy=relevance&maxResults=40&key=${API_KEY}`);
                 const data = await res.json();
 
                 // Map data buku dan tambahkan rating acak + tahun publikasi
